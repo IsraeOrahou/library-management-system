@@ -8,6 +8,7 @@ struct Book {
     int id;
     char title[100];
     char author[100];
+    int isBorrowed;
 };
 
 struct Book books[MAX_BOOKS];
@@ -38,6 +39,7 @@ void addBook() {
     getchar();
 
     books[bookCount].id = id;
+    books[bookCount].isBorrowed = 0;
 
     printf("Entrez le titre du livre : ");
     fgets(books[bookCount].title, 100, stdin);
@@ -63,7 +65,13 @@ void displayBooks() {
     for (int i = 0; i < bookCount; i++) {
         printf("ID : %d\n", books[i].id);
         printf("Titre : %s\n", books[i].title);
-        printf("Auteur : %s\n\n", books[i].author);
+        printf("Auteur : %s\n", books[i].author);
+
+        if (books[i].isBorrowed == 0) {
+            printf("Statut : Disponible\n\n");
+        } else {
+            printf("Statut : Emprunte\n\n");
+        }
     }
 }
 
@@ -82,6 +90,8 @@ void searchBook() {
             printf("Livre trouve !\n");
             printf("Titre : %s\n", books[i].title);
             printf("Auteur : %s\n", books[i].author);
+            printf("Statut : %s\n",
+                   books[i].isBorrowed ? "Emprunte" : "Disponible");
             return;
         }
     }
@@ -101,12 +111,74 @@ void deleteBook() {
 
     for (int i = 0; i < bookCount; i++) {
         if (books[i].id == id) {
+
+            if (books[i].isBorrowed == 1) {
+                printf("Impossible de supprimer un livre emprunte.\n");
+                return;
+            }
+
             for (int j = i; j < bookCount - 1; j++) {
                 books[j] = books[j + 1];
             }
 
             bookCount--;
             printf("Livre supprime avec succes !\n");
+            return;
+        }
+    }
+
+    printf("Livre introuvable.\n");
+}
+
+void borrowBook() {
+    int id;
+
+    printf("Entrez l'identifiant du livre a emprunter : ");
+
+    if (scanf("%d", &id) != 1) {
+        printf("Identifiant invalide.\n");
+        while (getchar() != '\n');
+        return;
+    }
+
+    for (int i = 0; i < bookCount; i++) {
+        if (books[i].id == id) {
+
+            if (books[i].isBorrowed == 1) {
+                printf("Ce livre est deja emprunte.\n");
+                return;
+            }
+
+            books[i].isBorrowed = 1;
+            printf("Livre emprunte avec succes !\n");
+            return;
+        }
+    }
+
+    printf("Livre introuvable.\n");
+}
+
+void returnBook() {
+    int id;
+
+    printf("Entrez l'identifiant du livre a retourner : ");
+
+    if (scanf("%d", &id) != 1) {
+        printf("Identifiant invalide.\n");
+        while (getchar() != '\n');
+        return;
+    }
+
+    for (int i = 0; i < bookCount; i++) {
+        if (books[i].id == id) {
+
+            if (books[i].isBorrowed == 0) {
+                printf("Ce livre n'est pas emprunte.\n");
+                return;
+            }
+
+            books[i].isBorrowed = 0;
+            printf("Livre retourne avec succes !\n");
             return;
         }
     }
@@ -123,6 +195,8 @@ int main() {
         printf("2. Afficher les livres\n");
         printf("3. Rechercher un livre\n");
         printf("4. Supprimer un livre\n");
+        printf("5. Emprunter un livre\n");
+        printf("6. Retourner un livre\n");
         printf("0. Quitter\n");
         printf("Votre choix : ");
 
@@ -144,6 +218,12 @@ int main() {
                 break;
             case 4:
                 deleteBook();
+                break;
+            case 5:
+                borrowBook();
+                break;
+            case 6:
+                returnBook();
                 break;
             case 0:
                 printf("Au revoir !\n");
