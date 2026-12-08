@@ -14,70 +14,142 @@ struct Book books[MAX_BOOKS];
 int bookCount = 0;
 
 void addBook() {
+    int id;
+
     if (bookCount >= MAX_BOOKS) {
-        printf("Library is full!\n");
+        printf("La bibliotheque est pleine.\n");
         return;
     }
 
-    printf("\nEnter book ID: ");
-    scanf("%d", &books[bookCount].id);
+    printf("Entrez l'identifiant du livre : ");
+    if (scanf("%d", &id) != 1) {
+        printf("Identifiant invalide.\n");
+        while (getchar() != '\n');
+        return;
+    }
 
-    printf("Enter book title: ");
-    scanf(" %99[^\n]", books[bookCount].title);
+    for (int i = 0; i < bookCount; i++) {
+        if (books[i].id == id) {
+            printf("Cet identifiant existe deja.\n");
+            return;
+        }
+    }
 
-    printf("Enter author name: ");
-    scanf(" %99[^\n]", books[bookCount].author);
+    getchar();
+
+    books[bookCount].id = id;
+
+    printf("Entrez le titre du livre : ");
+    fgets(books[bookCount].title, 100, stdin);
+    books[bookCount].title[strcspn(books[bookCount].title, "\n")] = '\0';
+
+    printf("Entrez le nom de l'auteur : ");
+    fgets(books[bookCount].author, 100, stdin);
+    books[bookCount].author[strcspn(books[bookCount].author, "\n")] = '\0';
 
     bookCount++;
 
-    printf("\nBook added successfully!\n");
+    printf("Livre ajoute avec succes !\n");
 }
 
 void displayBooks() {
     if (bookCount == 0) {
-        printf("\nNo books registered.\n");
+        printf("Aucun livre disponible.\n");
         return;
     }
 
-    printf("\n===== BOOK LIST =====\n");
+    printf("\n--- Liste des livres ---\n");
 
     for (int i = 0; i < bookCount; i++) {
-        printf("\nID: %d\n", books[i].id);
-        printf("Title: %s\n", books[i].title);
-        printf("Author: %s\n", books[i].author);
+        printf("ID : %d\n", books[i].id);
+        printf("Titre : %s\n", books[i].title);
+        printf("Auteur : %s\n\n", books[i].author);
     }
+}
+
+void searchBook() {
+    int id;
+
+    printf("Entrez l'identifiant a rechercher : ");
+    if (scanf("%d", &id) != 1) {
+        printf("Identifiant invalide.\n");
+        while (getchar() != '\n');
+        return;
+    }
+
+    for (int i = 0; i < bookCount; i++) {
+        if (books[i].id == id) {
+            printf("Livre trouve !\n");
+            printf("Titre : %s\n", books[i].title);
+            printf("Auteur : %s\n", books[i].author);
+            return;
+        }
+    }
+
+    printf("Livre introuvable.\n");
+}
+
+void deleteBook() {
+    int id;
+
+    printf("Entrez l'identifiant du livre a supprimer : ");
+    if (scanf("%d", &id) != 1) {
+        printf("Identifiant invalide.\n");
+        while (getchar() != '\n');
+        return;
+    }
+
+    for (int i = 0; i < bookCount; i++) {
+        if (books[i].id == id) {
+            for (int j = i; j < bookCount - 1; j++) {
+                books[j] = books[j + 1];
+            }
+
+            bookCount--;
+            printf("Livre supprime avec succes !\n");
+            return;
+        }
+    }
+
+    printf("Livre introuvable.\n");
 }
 
 int main() {
     int choice;
 
     do {
-        printf("\n===== LIBRARY MANAGEMENT SYSTEM =====\n");
-        printf("1. Add a book\n");
-        printf("2. Display books\n");
-        printf("0. Exit\n");
-        printf("Your choice: ");
+        printf("\n===== Gestion de Bibliotheque =====\n");
+        printf("1. Ajouter un livre\n");
+        printf("2. Afficher les livres\n");
+        printf("3. Rechercher un livre\n");
+        printf("4. Supprimer un livre\n");
+        printf("0. Quitter\n");
+        printf("Votre choix : ");
 
         if (scanf("%d", &choice) != 1) {
-            printf("Invalid input!\n");
-            return 1;
+            printf("Choix invalide.\n");
+            while (getchar() != '\n');
+            continue;
         }
 
         switch (choice) {
             case 1:
                 addBook();
                 break;
-
             case 2:
                 displayBooks();
                 break;
-
-            case 0:
-                printf("Goodbye!\n");
+            case 3:
+                searchBook();
                 break;
-
+            case 4:
+                deleteBook();
+                break;
+            case 0:
+                printf("Au revoir !\n");
+                break;
             default:
-                printf("Invalid choice!\n");
+                printf("Choix invalide.\n");
         }
 
     } while (choice != 0);
